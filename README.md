@@ -47,6 +47,11 @@ The scraper runs as a three-step pipeline: inding the agenda bills, scraping see
   - Filters candidate matches using policy-overlap requirements.
   - Extracts statutory chapter and section references.
   - Uses exact legal reference overlap to help rank matching passages.
+* app.py - the Streamlit web app
+  - includes the page layout, styling, search box, and bill pages
+* bill_data.py - the app's data layer.
+  - Loads the dataset, groups companion bills, follows new drafts and study orders, and reads the matching results.
+  - It reuses functions from the files above instead of rewriting them.
 * `refetch_bill_text.py` - Re-scrapes bill text to address incomplete or truncated records.
   - Retrieves updated bill text.
   - Compares old and new text lengths.
@@ -87,6 +92,9 @@ python merge_match.py
 # Step 7: Compare agenda bills against the Massachusetts state budget
 python budget_match.py
 
+# Step 8: Run the web app -> http://localhost:8501
+streamlit run app.py
+
 # Run the automated budget matching tests
 python -m pytest -q
 
@@ -106,6 +114,31 @@ python -m unittest discover -s tests
 A full run of step 2 takes a few minutes because of the 1-second delay plus three or four requests per bill.
 
 For contributing: create a new branch from `dev`, open a Pull Request to `dev`, and add your PM and TPM as reviewers.
+
+## Web App 
+A Streamlit app that lets anyone look up a bill and see everything that happened to it on one page.
+Live site:https://happy-benevolence-production-ab0ee2f5.up.railway.app/
+The website includes 
+- Search by bill number or name. S.860, s860, 860 and Medicare for All all work
+- One page per topic. Companion House and Senate bills appear together, with the House history on top and the Senate history underneath
+- Final status on the same page. If a bill was replaced by a new draft or merged into a study order
+- Text match, at the bottom of the page, for the House and the Senate side by side. These are the scores from merge_match.py
+- Budget card. The best-matching section of the FY27 budget (H.5555) for each agenda bill, from budget_match.py.
+
+Updating the data
+Re-run the scraper and matchers (steps 1 to 7 above). Run merge_match.py and budget_match.py with embeddings (do not use --no-embed), or partial matches will all show as 0%.
+Commit the changed files in output/.
+Restart the app. The app caches data, so you need to restart or clear the cache to see new results.
+
+Deploying on Railway
+Make sure requirements.txt, Procfile, and the output/ files listed above are committed.
+On railway.com, choose New Project, then Deploy from GitHub repo, and select this repo and branch. Railway needs access to the repo, which is private.
+After the build succeeds, open Settings, then Networking, then Generate Domain to get a public link.
+Each git push to the deployed branch redeploys the site.
+
+Procfile:
+
+web: streamlit run app.py --server.port $PORT --server.address 0.0.0.0 --server.headless true
 
 ## Project Description
 
@@ -187,4 +220,5 @@ I found these while reading the code and the last run's output. They're worth fi
 - **Some matches lack sufficient policy evidence.** In the latest run, 7 of 43 bills had matches that passed the policy-overlap requirements. The remaining results are unverified candidates.
 - **Partial policy matches are possible.** A budget passage may address only part of a bill's proposed changes.
 - **Legal references are not conclusive.** Shared statutory citations can help identify related passages but do not establish that the proposed changes were enacted.
+- **Web page:** Only the 43 agenda bills have a budget score. Other bills show that they were not checked.
 
