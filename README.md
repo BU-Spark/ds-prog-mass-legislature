@@ -123,7 +123,7 @@ The website includes
 - One page per topic. Companion House and Senate bills appear together, with the House history on top and the Senate history underneath
 - Final status on the same page. If a bill was replaced by a new draft or merged into a study order
 - Text match, at the bottom of the page, for the House and the Senate side by side. These are the scores from merge_match.py
-- Budget card. The best-matching section of the FY27 budget (H.5555) for each agenda bill, from budget_match.py.
+- Budget card. The best-matching section of the FY27 budget (H.5555) for each agenda bill, from budget_match.py. Due to the clients request, we added a 0.70 similarity score threshold so that only strong potential matches appear. 
 
 Updating the data
 Re-run the scraper and matchers (steps 1 to 7 above). Run merge_match.py and budget_match.py with embeddings (do not use --no-embed), or partial matches will all show as 0%.
