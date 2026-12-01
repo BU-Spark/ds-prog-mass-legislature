@@ -298,8 +298,23 @@ with st.container(key="wrap"):
         with right:  # the only side card: is it in the budget?
             with st.container(key="acard_budget"):
                 ids = g["ids"] + g["followup_ids"]
-                body = "".join(bd.budget_card(m) for i in ids for m in budget.get(i, [])) or (
-                    '<p class="muted">This bill wasn’t checked against the budget. Only agenda bills are.</p>')
+                budget_rows = [m for i in ids for m in budget.get(i, [])]
+
+                qualifying_matches = [
+                    m for m in budget_rows
+                    if float(m.get("similarity") or 0) >= 0.70
+                    or (
+                        int(m.get("exact_reference_count") or 0) > 0
+                        and str(m.get("policy_evidence_pass", "")).lower() == "true"
+                    )
+                ]
+
+                if qualifying_matches:
+                    body = "".join(bd.budget_card(m) for m in qualifying_matches)
+                elif budget_rows:
+                    body = '<p class="muted">No qualifying budget match found.</p>'
+                else:
+                    body = '<p class="muted">This bill wasn’t checked against the budget. Only agenda bills are.</p>'                
                 md(f'<div class="h4">FY26–27 budget</div>{body}')
 
         # ---- text match at the bottom, House and Senate side by side ----
