@@ -171,7 +171,8 @@ def load():
 
 bills, groups, group_of, budget, scores, updated = load()
 agenda_groups = [g for g in groups if g["agenda"]]
-agenda_count = sum(len(g["ids"]) for g in agenda_groups)
+agenda_ids = bd.load_agenda_ids()
+agenda_count = len(agenda_ids)
 by_key = {g["key"]: g for g in groups}
 
 
@@ -251,7 +252,7 @@ with st.container(key="wrap"):
     key = st.session_state.get("sel")
 
     if not key:  
-        md(f'<div class="indexh" id="bills">Legislative agenda bills</div><p class="lead">{len(agenda_groups)} bills, {agenda_count} bill numbers across the House and Senate</p>')
+        md(f'<div class="indexh" id="bills">Legislative agenda bills</div><p class="lead">{agenda_count} bills on the Progressive Mass agenda.</p>')
         for start in range(0, len(agenda_groups), 3):
             for col, (i, g) in zip(st.columns(3, gap="medium"), enumerate(agenda_groups[start:start + 3], start)):
                 with col, st.container(key=f"bcard_{i}"):
