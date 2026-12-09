@@ -1,0 +1,5 @@
+requests
+beautifulsoup4
+pypdf
+pandas
+streamlit>=1.40
